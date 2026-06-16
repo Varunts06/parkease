@@ -1,0 +1,31 @@
+kind = "slides"
+previewPath = "/parkease-slides/"
+title = "ParkEase Presentation"
+version = "1.0.0"
+id = "artifacts/parkease-slides"
+router = "path"
+
+[[integratedSkills]]
+name = "slides"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/parkease-slides/" ]
+localPort = 20498
+
+[services.development]
+run = "pnpm --filter @workspace/parkease-slides run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/parkease-slides", "run", "build" ]
+publicDir = "artifacts/parkease-slides/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20498"
+BASE_PATH = "/parkease-slides/"

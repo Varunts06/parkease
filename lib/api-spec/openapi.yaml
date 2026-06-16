@@ -3,20 +3,44 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: ParkEase Smart Parking Marketplace API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User management
+  - name: parking
+    description: Parking locations and slots
+  - name: bookings
+    description: Booking management
+  - name: vehicles
+    description: Vehicle management
+  - name: payments
+    description: Payment management
+  - name: memberships
+    description: Membership plans
+  - name: reviews
+    description: Ratings and reviews
+  - name: notifications
+    description: Notifications
+  - name: analytics
+    description: Admin analytics
+  - name: loyalty
+    description: Loyalty rewards
+  - name: waiting
+    description: Waiting list
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +48,773 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logoutUser
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+
+  # USERS
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (admin)
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete user (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # PARKING LOCATIONS
+  /parking/locations:
+    get:
+      operationId: listParkingLocations
+      tags: [parking]
+      summary: List all parking locations
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: vehicle_type
+          in: query
+          schema:
+            type: string
+        - name: max_price
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: List of parking locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ParkingLocation"
+    post:
+      operationId: createParkingLocation
+      tags: [parking]
+      summary: Create a parking location (provider)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParkingLocationInput"
+      responses:
+        "201":
+          description: Location created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParkingLocation"
+
+  /parking/locations/{id}:
+    get:
+      operationId: getParkingLocation
+      tags: [parking]
+      summary: Get a parking location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Location details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParkingLocation"
+    patch:
+      operationId: updateParkingLocation
+      tags: [parking]
+      summary: Update a parking location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParkingLocationUpdate"
+      responses:
+        "200":
+          description: Updated location
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParkingLocation"
+    delete:
+      operationId: deleteParkingLocation
+      tags: [parking]
+      summary: Delete a parking location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /parking/locations/{id}/slots:
+    get:
+      operationId: listParkingSlots
+      tags: [parking]
+      summary: List slots for a location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of slots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ParkingSlot"
+    post:
+      operationId: createParkingSlot
+      tags: [parking]
+      summary: Add a parking slot
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParkingSlotInput"
+      responses:
+        "201":
+          description: Slot created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParkingSlot"
+
+  # VEHICLES
+  /vehicles:
+    get:
+      operationId: listVehicles
+      tags: [vehicles]
+      summary: List user vehicles
+      responses:
+        "200":
+          description: User vehicles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vehicle"
+    post:
+      operationId: createVehicle
+      tags: [vehicles]
+      summary: Add a vehicle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VehicleInput"
+      responses:
+        "201":
+          description: Vehicle added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vehicle"
+
+  /vehicles/{id}:
+    delete:
+      operationId: deleteVehicle
+      tags: [vehicles]
+      summary: Delete a vehicle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # BOOKINGS
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List bookings (user or admin)
+      responses:
+        "200":
+          description: Bookings list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Book a parking slot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingInput"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}:
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get booking details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+    patch:
+      operationId: updateBooking
+      tags: [bookings]
+      summary: Update booking status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingUpdate"
+      responses:
+        "200":
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}/cancel:
+    post:
+      operationId: cancelBooking
+      tags: [bookings]
+      summary: Cancel a booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  # PAYMENTS
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List payment history
+      responses:
+        "200":
+          description: Payment history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+    post:
+      operationId: createPayment
+      tags: [payments]
+      summary: Make a payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentInput"
+      responses:
+        "201":
+          description: Payment recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /payments/{id}:
+    get:
+      operationId: getPayment
+      tags: [payments]
+      summary: Get payment details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Payment details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  # MEMBERSHIPS
+  /memberships/plans:
+    get:
+      operationId: listMembershipPlans
+      tags: [memberships]
+      summary: List available membership plans
+      responses:
+        "200":
+          description: Membership plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MembershipPlan"
+
+  /memberships:
+    get:
+      operationId: listMemberships
+      tags: [memberships]
+      summary: Get user memberships
+      responses:
+        "200":
+          description: User memberships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Membership"
+    post:
+      operationId: createMembership
+      tags: [memberships]
+      summary: Purchase a membership
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MembershipInput"
+      responses:
+        "201":
+          description: Membership purchased
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Membership"
+
+  # REVIEWS
+  /reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List reviews for a location
+      parameters:
+        - name: location_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Post a review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Review posted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  # WAITING LIST
+  /waiting-list:
+    get:
+      operationId: listWaitingList
+      tags: [waiting]
+      summary: Get waiting list for a location
+      parameters:
+        - name: location_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Waiting list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WaitingListEntry"
+    post:
+      operationId: joinWaitingList
+      tags: [waiting]
+      summary: Join waiting list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WaitingListInput"
+      responses:
+        "201":
+          description: Joined waiting list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaitingListEntry"
+
+  # NOTIFICATIONS
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List user notifications
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  # LOYALTY
+  /loyalty:
+    get:
+      operationId: getLoyaltyPoints
+      tags: [loyalty]
+      summary: Get user loyalty points
+      responses:
+        "200":
+          description: Loyalty info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoyaltyInfo"
+
+  # FAVORITES
+  /favorites:
+    get:
+      operationId: listFavorites
+      tags: [users]
+      summary: List user favorite locations
+      responses:
+        "200":
+          description: Favorite locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ParkingLocation"
+    post:
+      operationId: addFavorite
+      tags: [users]
+      summary: Add a favorite location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FavoriteInput"
+      responses:
+        "201":
+          description: Favorite added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FavoriteLocation"
+
+  /favorites/{locationId}:
+    delete:
+      operationId: removeFavorite
+      tags: [users]
+      summary: Remove a favorite location
+      parameters:
+        - name: locationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed
+
+  # ANALYTICS (admin)
+  /analytics/dashboard:
+    get:
+      operationId: getAnalyticsDashboard
+      tags: [analytics]
+      summary: Admin dashboard analytics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /analytics/revenue:
+    get:
+      operationId: getRevenueAnalytics
+      tags: [analytics]
+      summary: Revenue analytics by day
+      responses:
+        "200":
+          description: Revenue data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenueDataPoint"
+
+  /analytics/bookings-summary:
+    get:
+      operationId: getBookingsSummary
+      tags: [analytics]
+      summary: Bookings summary by vehicle type and location
+      responses:
+        "200":
+          description: Bookings summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingsSummary"
+
+  /parking/recommend:
+    get:
+      operationId: getRecommendedSlots
+      tags: [parking]
+      summary: Smart slot recommendations
+      parameters:
+        - name: vehicle_type
+          in: query
+          schema:
+            type: string
+        - name: location_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recommended slots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ParkingSlot"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +825,620 @@ components:
       required:
         - status
 
+    # AUTH
+    RegisterInput:
+      type: object
+      required: [name, email, password, role]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [user, provider, admin]
+        phone:
+          type: ["string", "null"]
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        rememberMe:
+          type: boolean
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    # USER
+    User:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [user, provider, admin]
+        phone:
+          type: ["string", "null"]
+        loyaltyPoints:
+          type: ["integer", "null"]
+        membershipStatus:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        avatarUrl:
+          type: ["string", "null"]
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+
+    # PARKING LOCATION
+    ParkingLocation:
+      type: object
+      required: [id, name, address, city, totalSlots, availableSlots, pricePerHour, providerId, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        totalSlots:
+          type: integer
+        availableSlots:
+          type: integer
+        pricePerHour:
+          type: number
+        locationType:
+          type: string
+          enum: [mall, hospital, airport, office, event_venue, private, street]
+        isCovered:
+          type: boolean
+        hasEVCharging:
+          type: boolean
+        hasVIP:
+          type: boolean
+        rating:
+          type: ["number", "null"]
+        reviewCount:
+          type: ["integer", "null"]
+        providerId:
+          type: integer
+        imageUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    ParkingLocationInput:
+      type: object
+      required: [name, address, city, totalSlots, pricePerHour]
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        totalSlots:
+          type: integer
+        pricePerHour:
+          type: number
+        locationType:
+          type: string
+        isCovered:
+          type: boolean
+        hasEVCharging:
+          type: boolean
+        hasVIP:
+          type: boolean
+
+    ParkingLocationUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        pricePerHour:
+          type: number
+        isCovered:
+          type: boolean
+        hasEVCharging:
+          type: boolean
+        hasVIP:
+          type: boolean
+
+    ParkingSlot:
+      type: object
+      required: [id, locationId, slotNumber, vehicleType, status, pricePerHour]
+      properties:
+        id:
+          type: integer
+        locationId:
+          type: integer
+        slotNumber:
+          type: string
+        vehicleType:
+          type: string
+          enum: [bike, car, ev, vip, handicapped]
+        status:
+          type: string
+          enum: [available, occupied, reserved, maintenance]
+        pricePerHour:
+          type: number
+        isCovered:
+          type: boolean
+        floor:
+          type: ["string", "null"]
+
+    ParkingSlotInput:
+      type: object
+      required: [slotNumber, vehicleType, pricePerHour]
+      properties:
+        slotNumber:
+          type: string
+        vehicleType:
+          type: string
+          enum: [bike, car, ev, vip, handicapped]
+        pricePerHour:
+          type: number
+        isCovered:
+          type: boolean
+        floor:
+          type: ["string", "null"]
+
+    # VEHICLE
+    Vehicle:
+      type: object
+      required: [id, userId, vehicleNumber, vehicleType, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        vehicleNumber:
+          type: string
+        vehicleType:
+          type: string
+          enum: [bike, car, ev, vip, handicapped]
+        make:
+          type: ["string", "null"]
+        model:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    VehicleInput:
+      type: object
+      required: [vehicleNumber, vehicleType]
+      properties:
+        vehicleNumber:
+          type: string
+        vehicleType:
+          type: string
+          enum: [bike, car, ev, vip, handicapped]
+        make:
+          type: ["string", "null"]
+        model:
+          type: ["string", "null"]
+
+    # BOOKING
+    Booking:
+      type: object
+      required: [id, userId, slotId, locationId, vehicleId, startTime, status, totalAmount, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        slotId:
+          type: integer
+        locationId:
+          type: integer
+        vehicleId:
+          type: integer
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: ["string", "null"]
+          format: date-time
+        status:
+          type: string
+          enum: [pending, active, completed, cancelled]
+        totalAmount:
+          type: number
+        penaltyAmount:
+          type: ["number", "null"]
+        qrCode:
+          type: ["string", "null"]
+        locationName:
+          type: ["string", "null"]
+        slotNumber:
+          type: ["string", "null"]
+        vehicleNumber:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    BookingInput:
+      type: object
+      required: [slotId, locationId, vehicleId, startTime]
+      properties:
+        slotId:
+          type: integer
+        locationId:
+          type: integer
+        vehicleId:
+          type: integer
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: ["string", "null"]
+          format: date-time
+
+    BookingUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, active, completed, cancelled]
+        endTime:
+          type: ["string", "null"]
+          format: date-time
+
+    # PAYMENT
+    Payment:
+      type: object
+      required: [id, bookingId, userId, amount, paymentMethod, status, createdAt]
+      properties:
+        id:
+          type: integer
+        bookingId:
+          type: integer
+        userId:
+          type: integer
+        amount:
+          type: number
+        paymentMethod:
+          type: string
+          enum: [upi, card, cash]
+        status:
+          type: string
+          enum: [pending, success, failed, refunded]
+        transactionId:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    PaymentInput:
+      type: object
+      required: [bookingId, amount, paymentMethod]
+      properties:
+        bookingId:
+          type: integer
+        amount:
+          type: number
+        paymentMethod:
+          type: string
+          enum: [upi, card, cash]
+        transactionId:
+          type: ["string", "null"]
+
+    # MEMBERSHIP
+    MembershipPlan:
+      type: object
+      required: [id, name, price, durationDays, discountPercent]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: number
+        durationDays:
+          type: integer
+        discountPercent:
+          type: number
+        description:
+          type: ["string", "null"]
+
+    Membership:
+      type: object
+      required: [id, userId, planId, startDate, endDate, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        planId:
+          type: integer
+        planName:
+          type: ["string", "null"]
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [active, expired, cancelled]
+        createdAt:
+          type: string
+          format: date-time
+
+    MembershipInput:
+      type: object
+      required: [planId]
+      properties:
+        planId:
+          type: integer
+
+    # REVIEW
+    Review:
+      type: object
+      required: [id, userId, locationId, rating, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        locationId:
+          type: integer
+        rating:
+          type: integer
+        comment:
+          type: ["string", "null"]
+        userName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    ReviewInput:
+      type: object
+      required: [locationId, rating]
+      properties:
+        locationId:
+          type: integer
+        rating:
+          type: integer
+        comment:
+          type: ["string", "null"]
+
+    # WAITING LIST
+    WaitingListEntry:
+      type: object
+      required: [id, userId, locationId, vehicleType, queuePosition, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        locationId:
+          type: integer
+        vehicleType:
+          type: string
+        queuePosition:
+          type: integer
+        estimatedWaitMinutes:
+          type: ["integer", "null"]
+        status:
+          type: string
+          enum: [waiting, notified, expired]
+        createdAt:
+          type: string
+          format: date-time
+
+    WaitingListInput:
+      type: object
+      required: [locationId, vehicleType]
+      properties:
+        locationId:
+          type: integer
+        vehicleType:
+          type: string
+
+    # NOTIFICATION
+    Notification:
+      type: object
+      required: [id, userId, title, message, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [booking, cancellation, payment, membership, general]
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    # LOYALTY
+    LoyaltyInfo:
+      type: object
+      required: [points, totalBookings, freeHoursEarned]
+      properties:
+        points:
+          type: integer
+        totalBookings:
+          type: integer
+        freeHoursEarned:
+          type: integer
+        nextMilestone:
+          type: integer
+
+    # FAVORITES
+    FavoriteInput:
+      type: object
+      required: [locationId]
+      properties:
+        locationId:
+          type: integer
+
+    FavoriteLocation:
+      type: object
+      required: [id, userId, locationId, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        locationId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    # ANALYTICS
+    DashboardStats:
+      type: object
+      required: [totalUsers, totalBookings, totalRevenue, activeBookings, totalLocations, occupancyRate]
+      properties:
+        totalUsers:
+          type: integer
+        totalProviders:
+          type: integer
+        totalBookings:
+          type: integer
+        totalRevenue:
+          type: number
+        activeBookings:
+          type: integer
+        totalLocations:
+          type: integer
+        occupancyRate:
+          type: number
+        todayBookings:
+          type: integer
+        todayRevenue:
+          type: number
+        topLocations:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopLocation"
+
+    TopLocation:
+      type: object
+      required: [id, name, bookingCount, revenue]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        bookingCount:
+          type: integer
+        revenue:
+          type: number
+
+    RevenueDataPoint:
+      type: object
+      required: [date, revenue, bookings]
+      properties:
+        date:
+          type: string
+        revenue:
+          type: number
+        bookings:
+          type: integer
+
+    BookingsSummary:
+      type: object
+      required: [byVehicleType, byLocation, peakHours]
+      properties:
+        byVehicleType:
+          type: array
+          items:
+            $ref: "#/components/schemas/VehicleTypeStat"
+        byLocation:
+          type: array
+          items:
+            $ref: "#/components/schemas/LocationStat"
+        peakHours:
+          type: array
+          items:
+            $ref: "#/components/schemas/PeakHourStat"
+
+    VehicleTypeStat:
+      type: object
+      required: [vehicleType, count, revenue]
+      properties:
+        vehicleType:
+          type: string
+        count:
+          type: integer
+        revenue:
+          type: number
+
+    LocationStat:
+      type: object
+      required: [locationId, locationName, count, revenue]
+      properties:
+        locationId:
+          type: integer
+        locationName:
+          type: string
+        count:
+          type: integer
+        revenue:
+          type: number
+
+    PeakHourStat:
+      type: object
+      required: [hour, count]
+      properties:
+        hour:
+          type: integer
+        count:
+          type: integer

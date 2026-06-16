@@ -1,0 +1,19 @@
+uploads = []
+
+[[generated]]
+id = "AWY6sEfEboaRBmmg0svXu"
+uri = "file://artifacts/parkease/src/assets/parking-hero.png"
+type = "image"
+title = "Modern covered parking garage"
+
+[[outputs]]
+id = "kzLHTpFNx9_wDwJuzaXQ8"
+uri = "file://.local/outputs/ParkEase-Presentation.pptx"
+type = "slides"
+title = "ParkEase Presentation (PPTX)"
+
+[[outputs]]
+id = "Be1xXFkAk_dybaaoQPbyW"
+uri = "file://.local/outputs/ParkEase-Project.tar.gz"
+type = "unspecified"
+title = "ParkEase Project Source (tar.gz)"
